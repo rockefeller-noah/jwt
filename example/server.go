@@ -46,14 +46,16 @@ func run() error {
 		return fmt.Errorf("initialize store: %w", err)
 	}
 	defer cleanup()
-	auth, err := jwt.NewJWT(
+	conf := jwt.JwtConf{
+		AccessSecret:  secret,
+		AccessExpire:  int64(time.Hour.Seconds()),
+		RefreshExpire: int64(time.Hour.Seconds()),
+	}
+	auth, err := jwt.NewJWT(append(conf.ToOptions(),
 		jwt.WithIssuer("jwt-example"),
-		jwt.WithSecretKey(secret),
-		jwt.WithValidDuration(time.Hour),
-		jwt.WithRefreshDuration(time.Hour),
 		jwt.WithLookupLocations("header:Authorization"),
 		jwt.WithStore(store),
-	)
+	)...)
 	if err != nil {
 		return fmt.Errorf("initialize JWT: %w", err)
 	}

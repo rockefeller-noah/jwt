@@ -33,12 +33,12 @@ func main() {
 	if secret == "" {
 		log.Fatal("JWT_SECRET is required")
 	}
-	auth, err := jwt.NewJWT(
-		jwt.WithIssuer("my-service"),
-		jwt.WithSecretKey(secret),
-		jwt.WithValidDuration(time.Hour),
-		jwt.WithRefreshDuration(time.Hour),
-	)
+	conf := jwt.JwtConf{
+		AccessSecret:  secret,
+		AccessExpire:  int64(time.Hour.Seconds()),
+		RefreshExpire: int64(time.Hour.Seconds()),
+	}
+	auth, err := jwt.NewJWT(append(conf.ToOptions(), jwt.WithIssuer("my-service"))...)
 	if err != nil {
 		log.Fatal(err)
 	}
